@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Niveau de Chinois - Formose Mandarin</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50; /* Ink Dark Grey */
+            --accent-color: #1b4d3e;  /* Bamboo Green */
+            --bg-overlay: rgba(252, 248, 242, 0.85); 
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-color: #34495e;
+            --success-color: #27ae60;
+        }
+        body {
+            font-family: 'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif;
+            background-image: url('背景2.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(44, 62, 80, 0.15);
+            border: 2px solid #e2d7c5; /* Elegant Golden-Rice Border */
+            outline: 1px solid #1b4d3e;
+            outline-offset: -6px;
+            position: relative;
+        }
+        h1 {
+            color: var(--accent-color);
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        #timer-box {
+            font-size: 14px;
+            font-weight: bold;
+            color: #c0392b;
+            background: #fadbd8;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #f5b7b1;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background-color: #e2d7c5;
+            border-radius: 2px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-inner {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-box {
+            margin-bottom: 25px;
+        }
+        .question-text {
+            font-size: 19px;
+            font-weight: 600;
+            white-space: pre-line;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            background: rgba(27, 77, 62, 0.04);
+            padding: 18px;
+            border-left: 4px solid var(--accent-color);
+            border-radius: 4px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            margin-bottom: 12px;
+            background: #fff;
+            border: 1px solid #d0c4b0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            color: var(--primary-color);
+        }
+        .option-btn:hover {
+            border-color: var(--accent-color);
+            background-color: #f7faf9;
+            transform: translateX(4px);
+        }
+        .option-btn.selected {
+            border-color: var(--accent-color);
+            background-color: rgba(27, 77, 62, 0.1);
+            font-weight: bold;
+            box-shadow: inset 0 0 4px rgba(27, 77, 62, 0.2);
+        }
+        .option-btn.dont-know {
+            background-color: #fcf8f2;
+            color: #7f8c8d;
+            border-style: dashed;
+            border-width: 1px;
+            border-color: #d0c4b0;
+            font-style: italic;
+        }
+        .option-btn.dont-know:hover {
+            background-color: #f2dede;
+            border-color: #e6b8b8;
+            color: #a94442;
+        }
+        .option-btn.dont-know.selected {
+            background-color: #f2dede;
+            border-color: #a94442;
+            color: #a94442;
+            border-style: solid;
+        }
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        .nav-btn {
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--accent-color);
+        }
+        .nav-btn.prev-btn {
+            background-color: #fff;
+            color: var(--accent-color);
+        }
+        .nav-btn.prev-btn:hover:not(:disabled) {
+            background-color: #f7faf9;
+        }
+        .nav-btn.next-btn {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+        .nav-btn.next-btn:hover:not(:disabled) {
+            background-color: #113329;
+        }
+        .nav-btn:disabled {
+            background-color: #e2d7c5;
+            border-color: #d0c4b0;
+            color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+        .level-badge {
+            display: inline-block;
+            background-color: #f4f7f6;
+            color: var(--accent-color);
+            padding: 15px 30px;
+            border-radius: 4px;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 20px 0;
+            border: 1px solid var(--accent-color);
+            letter-spacing: 1px;
+        }
+        .time-badge {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        .level-desc {
+            font-size: 15px;
+            color: #444;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2d7c5;
+            margin-top: 15px;
+        }
+        .review-title {
+            text-align: left;
+            margin-top: 40px;
+            color: var(--accent-color);
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 1px solid #e2d7c5;
+            padding-bottom: 8px;
+        }
+        .review-item {
+            text-align: left;
+            background: #fff;
+            border: 1px solid #ece6dc;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .review-q {
+            font-weight: bold;
+            white-space: pre-line;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+        .review-expl {
+            color: #666;
+            font-style: italic;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #eee;
+        }
+        .start-screen {
+            text-align: center;
+        }
+        .start-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 15px 45px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 25px;
+            letter-spacing: 1px;
+        }
+        .start-btn:hover {
+            background-color: #113329;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Welcome Screen -->
+    <div id="start-screen" class="start-screen">
+        <h1>Test de Placement de Chinois</h1>
+        <p class="subtitle">FORMOSE MANDARIN</p>
+        <p style="text-align: left; font-size: 15px; color: #444; line-height: 1.8;">
+            Bienvenue à notre test de placement en ligne. Cette évaluation se compose de <b>43 questions à choix multiples</b> conçues pour mesurer avec précision vos compétences linguistiques, allant des notions de base jusqu'à la compréhension écrite avancée.
+            <br><br>
+            ⏳ <b>Durée estimée :</b> 30 minutes.<br>
+            ⚠️ <b>Remarque :</b> Vous pouvez utiliser les boutons de navigation en bas de chaque question pour revenir en arrière et modifier vos réponses à tout moment pendant le test.<br>
+            💡 <b>Conseil pour les débutants :</b> À partir de la question 11, une option « Je ne comprends pas » sera disponible si la difficulté dépasse vos connaissances. Évitez de deviner au hasard afin de garantir une évaluation précise de votre niveau.
+        </p>
+        <button class="start-btn" onclick="startTest()">Commencer le test</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" style="display: none;">
+        <div class="quiz-header">
+            <div id="progress-text" style="font-size: 12px; color: #7f8c8d; font-weight: bold;">Question 1 sur 43</div>
+            <div id="timer-box">⏱️ 30:00</div>
+        </div>
+        <div class="progress-bar">
+            <div id="progress-inner" class="progress-inner"></div>
+        </div>
+
+        <div class="question-box">
+            <div id="question-text" class="question-text">Question text goes here</div>
+            <div id="options-list" class="options-list"></div>
+        </div>
+
+        <div class="nav-controls">
+            <button id="prev-btn" class="nav-btn prev-btn" onclick="navigateQuestion(-1)">Précédent</button>
+            <button id="next-btn" class="nav-btn next-btn" onclick="navigateQuestion(1)">Suivant</button>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="result-screen">
+        <h1>Votre Rapport de Niveau</h1>
+        <p class="subtitle">FORMOSE MANDARIN</p>
+        <p>Merci d'avoir complété le test ! Voici votre résultat de placement :</p>
+        
+        <div class="level-badge" id="level-title">Évaluation en cours...</div>
+        <div class="time-badge" id="time-elapsed">Temps écoulé : --</div>
+        <div class="level-desc" id="level-desc">Description du niveau...</div>
+        
+        <p style="font-size: 13px; color: #95a5a6; margin-top: 35px;">
+            *Veuillez prendre une capture d'écran de cette page et l'envoyer à votre enseignant afin de finaliser votre inscription dans le cours approprié.
+        </p>
+
+        <!-- Review Section -->
+        <div id="review-section" style="display:none;">
+            <div class="review-title">Notes de révision (Questions à améliorer) :</div>
+            <div id="review-list"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // ---- 10 ABSOLUTE BEGINNER / WELCOME QUESTIONS (WITH 3 BASIC PINYIN) ----
+        { q: "Quel caractère signifie \"bonjour\" ou \"salut\" en chinois ?", h: "La façon standard de saluer quelqu'un en chinois est 'Nǐ hǎo'.", o: ["再见", "谢谢", "你好", "不客气"], a: 2 },
+        { q: "Lequel des caractères suivants représente le chiffre UN (1) ?", h: "Le chiffre un s'écrit avec un seul trait horizontal.", o: ["一", "二", "三", "十"], a: 0 },
+        { q: "Choisissez le Pinyin (prononciation) correct pour la salutation de base \"你好\" :", h: "\"你好\" s'épelle 'nǐ hǎo' en Pinyin.", o: ["māma", "nǐ hǎo", "xièxie", "zàijiàn"], a: 1 },
+        { q: "Lequel des caractères suivants représente le chiffre TROIS (3) ?", h: "Le chiffre trois s'écrit avec trois traits horizontaux.", o: ["下", "三", "不", "个"], a: 1 },
+        { q: "Comment dit-on \"Merci\" en chinois ?", h: "'Merci' se prononce 'Xièxie'.", o: ["对不起", "没关系", "谢谢", "再见"], a: 2 },
+        { q: "Choisissez le Pinyin correct pour le chiffre 5「五」 :", h: "Le chiffre 5 se prononce avec un ton descendant puis montant, écrit 'wǔ'.", o: ["wū", "wú", "wǔ", "wù"], a: 2 },
+        { q: "Quel caractère signifie \"au revoir\" ?", h: "'Au revoir' se prononce 'Zàijiàn'.", o: ["你好", "再见", "请问", "喜欢"], a: 1 },
+        { q: "Quel caractère ressemble littéralement à une \"personne\" ou un \"être humain\" et en porte le sens ?", h: "Le caractère représente une personne qui marche avec ses deux jambes écartées.", o: ["人", "口", "山", "日"], a: 0 },
+        { q: "Lequel des choix suivants est le Pinyin correct pour le caractère \"谢谢\" (Merci) ?", h: "\"谢谢\" s'écrit en Pinyin 'xièxie'.", o: ["duìbuqǐ", "hǎo", "lǎoshī", "xièxie"], a: 3 },
+        { q: "Lequel des caractères suivants signifie \"enseignant\" ou \"professeur\" (Lǎoshī) ?", h: "Le terme standard pour un éducateur ou un instructeur est '老师'.", o: ["学生", "老师", "医生", "朋友"], a: 1 },
+
+        // ---- GRAMMAR AND COMPREHENSION QUESTIONS (SIMPLIFIED CHINESE) ----
+        { q: "A：你好！\nB：________！", h: "C'est la réponse la plus courante et standard pour retourner une salutation quotidienne de base.", o: ["谢谢", "你好", "再见", "不客气"], a: 1 },
+        { q: "A：你是哪国人？\nB：我是________人。", h: "La question porte sur la nationalité (哪国人). Vous devez sélectionner le nom d'un pays.", o: ["老师", "学生", "法国", "台北"], a: 2 },
+        { q: "A：你家有几个人？\nB：我家有________个人。", h: "« 几个人 » demande une quantité (combien de personnes). Vous devez compléter avec un nombre.", o: ["谁", "四", "这", "很"], a: 1 },
+        { q: "A：今天是星期几？\nB：今天是星期________。", h: "Pour exprimer les jours de la semaine (星期), le chinois utilise les chiffres de 1 à 6, ou 天/日 pour le dimanche.", o: ["月", "号", "点", "三"], a: 3 },
+        { q: "A：现在几点？\nB：现在上午九________三十分。", h: "Structure pour donner l'heure : Nombre + Heure (点) + Nombre + Minute (分).", o: ["点", "小时", "钟", "年"], a: 0 },
+        { q: "爸爸的爸爸，我们叫他________。", h: "Vocabulaire de la famille : Comment appelle-t-on le grand-père paternel (le père du père) ?", o: ["妈妈", "哥哥", "爷爷", "姐姐"], a: 2 },
+        { q: "A：你想喝什么？\nB：我想喝________。", h: "Le verbe est « 喝 » (boire). L'objet qui suit doit être une boisson ou un liquide.", o: ["茶", "苹果", "米饭", "衣服"], a: 0 },
+        { q: "A：王先生在吗？\nB：他不在家，他________学校了。", h: "La première proposition indique qu'il n'est 'pas à la maison', signalant qu'il est allé vers l'école (学校).", o: ["看", "去", "叫", "买"], a: 1 },
+        { q: "这________书 is我的，不是你的。", h: "Un spécificatif (mot de mesure) est requis entre le démonstratif « 这 » (ce/cette) et le nom « 书 » (livre).", o: ["张", "个", "只", "本"], a: 3 },
+        { q: "我很开心，________今天天气很好。", h: "« 因为 » (parce que) est utilisé pour introduire la cause ou la raison derrière une émotion.", o: ["所以", "但是", "和", "因为"], a: 3 },
+        { q: "A：请问去火车站怎么走？\nB：你从这里一直________前走，就会看到了。", h: "Expression de direction : « 往前走 » signifie marcher vers l'avant / tout droit.", o: ["往", "到", "在", "离"], a: 0 },
+        { q: "A：这件衣服多少钱？\nB：五百块，现在打折，只要四百________。", h: "Cela indique l'unité monétaire de base utilisée pour exprimer les prix (400 yuans/NTD).", o: ["斤", "元", "双", "杯"], a: 1 },
+        { q: "A：你从来________去过台湾吗？\nB：没有，但我明年打算去那里旅行。", h: "Structure pour exprimer une expérience passée négative : « 从来没 + Verbe + 过 » (ne jamais avoir fait auparavant).", o: ["不", "没", "很", "再"], a: 1 },
+        { q: "A：外面正在下大雨。\nB：对啊，我们快________躲雨吧！", h: "Complément de direction. Les locuteurs doivent se dépêcher d'entrer à l'intérieur d'un abri pour éviter la pluie.", o: ["出去", "出来", "进去", "进来"], a: 2 },
+        { q: "哥哥的个子很高，他________弟弟高。", h: "Structure de la phrase comparative : A + préposition comparative (比) + B + Adjectif.", o: ["比较", "比", "没有", "非常"], a: 1 },
+        { q: "A：你学华语学了多久了？\nB：我________。", h: "Sélectionnez la structure grammaticale correcte pour exprimer la durée d'une action en cours jusqu'au présent.", o: ["学华语一年了", "一年学华语了", "学了一年华语了", "华语一年学了"], a: 2 },
+        { q: "A：定明天要去________？\nB：我要去学校上课。", h: "La réponse spécifie un lieu (学校). Le pronom interrogatif correspondant pour les lieux est « 哪里 ».", o: ["实用", "哪个", "谁", "哪里"], a: 3 },
+        { q: "A：小明除了会说英语，还会说什么？\nB：他________会说英语，而且华语也说得很流利。", h: "Structure corrélative utilisée pour exprimer une progression : 'Non seulement..., mais aussi...' (fonctionne avec 而且).", o: ["虽然", "不但", "因为", "如果"], a: 1 },
+        { q: "A：你可以帮我把这封信寄给张老师吗？\nB：没问题，我________就去邮局。", h: "Indique une action immédiate qui va se produire dans un avenir très proche (tout de suite, immédiatement).", o: ["已经", "马上", "以前", "最近"], a: 1 },
+        { q: "A：老师，我可以现在写作业吗？\n\nB：现在很晚了，先去睡觉，________写作业。", h: "Indique une recommandation négative ou une interdiction à ce moment précis (ne fais pas / ne devrais pas).", o: ["不要", "会", "很", "在"], a: 0 },
+        { q: "Choisissez la phrase grammaticalement correcte :", h: "Teste la structure d'une phrase en « BA » (把) combinée avec un adverbe de temps (déjà) et un adverbe de portée (tout/tous).", o: ["我把房间都已经收拾干净了。", "我已经收拾干净把房间了。", "我已经把房间都收拾干净了。", "我把房间都收拾干净已经了。"], a: 2 },
+        { q: "昨天晚上风太大，阳台上的衣服都被风________地上了。", h: "Une combinaison de la marque du passif (被) et du résultat du verbe 'souffler' (吹) vers une destination (le sol).", o: ["吹过去", "吹下去了", "吹落下来", "吹到"], a: 3 },
+        { q: "面对这么多繁重的功课，他非但没有放弃，________更加努力地挑灯夜战。", h: "Connecteur logique utilisé avec « 非但没有... » pour montrer une reaction positive complètement contraire (au contraire).", o: ["反而", "甚至", "否则", "反正"], a: 0 },
+        { q: "由于时间太过仓促，这份报告我只粗略地看过一遍，________有疏漏之处，还请大家多指教。", h: "Exprime le fait qu'une certaine situation indésirable est difficile à éviter (inévitable / va forcément se produire).", o: ["难免", "未免", "以免", "难怪"], a: 0 },
+        { q: "无论面临多大的压力与困难，我们________要坚持到底，绝不轻言放弃。", h: "Structure conditionnelle complète : 'Peu importe / Peu importent... (物理), 在所有情况下...'.", o: ["就", "才", "都", "却"], a: 2 },
+        { q: "关于这间公司未来的发展计划，总经理在会议上作了非常________的说明，让所有员工都充满信心。", h: "Une nuance lexicale de vocabulaire abstrait pour décrire une explication ou une analyse qui est 'en profondeur' ou 'approfondie'.", o: ["深刻", "深入", "深厚", "深夜"], a: 1 },
+        { q: "【Compréhension Écrite】\n随着科技的进步与互联网的普及，现代人的沟通方式发生了极大的转变。过去习惯写信，如今通讯软件成了生活的一部分。然而，便利的科技虽然缩短了空间的距离，却不一定能拉近心灵的隔阂。许多人花大量时间在网络上社交，与身边亲友的面对面互动反而减少了。\n\n根据這段文字，作者认为科技進步带来了什么影响？", h: "Regardez attentivement la phrase de transition commençant par « 然而... » (Cependant) pour saisir le point de vue critique de l'auteur.", o: ["让人们更喜欢通过写信联络", "彻底解决了所有沟通误会", "联络变方便，但可能减少了亲友间实际的面对面互动", "让现代人完全不需要我们社交"], a: 2 },
+        { q: "根据上一题的文字，下列哪一项叙述最符合文中所提到的现象？", h: "Déduisez l'implication générale basée sur la réduction des interactions réelles au profit des réseaux sociaux virtuels.", o: ["网络信号不好无法与外界联系", "人们过度依赖虚拟社交导致现实关系疏远", "电子产品价格太昂贵买不起", "现代人拒绝使用智能手机"], a: 1 },
+        { q: "【Compréhension Écrite】\n俗话说：“失败为成功之母。”在追求梦想的道路上，挫折往往是不可避免的。然而，真正决定一个人能否成功的，并不是他遇到了多少困难，而是他对待失败的态度。有远见的人会把每一次的失败当作是包装过的礼物，从中吸取教训，将其转化为下一次出发的养分。\n\n根据这段短文，成功的关键是什么？", h: "Le texte souligne que le succès dépend entièrement de la manière dont on perçoit et gère l'échec (对待失败的态度).", o: ["运气的好坏与是否能完美避开挫折", "遇到困难时，能用积极、检讨的态度去面对失败", "遇到打击时，要学会怨天尤人抒发情绪", "一开始就选择完全平坦的道路"], a: 1 },
+        { q: "【Compréhension Écrite】\n俗话说：“失败为成功之母。”在追求梦想的道路上，挫折往往是不可避免的。然而，真正决定一个人能否成功的，并不是他遇到了多少困难，而是他对待失败的态度。有遠見的人會把每一次的失敗當作是包裝過的禮物，從中吸取教訓，將其轉化為下一次出發的養分。\n\n根据上一题的短文，下列哪一个选项最符合“把每一次的失败当作是包装过的礼物”的意思？", h: "Que signifie la métaphore du 'cadeau emballé' dans le contexte de l'apprentissage et de la croissance tirés des revers ?", o: ["失败的时候，朋友会送你精美礼物", "失败虽然痛苦，但它隐含着让人学习、成长的价值", "只要失败了，就可以得到物质奖励", "为了成功，我们应该刻意去制造很多次失败"], a: 1 },
+
+        // ---- HIGH-DIFFICULTY C2 DISCRIMINATION QUESTIONS ----
+        { q: "【Idiome - Chengyu】\n这位青年学子在学术研究上展现了极高的天赋，不仅每日笔耕不辍，更是________，短短几年内便在国际期刊上发表了多篇具备里程碑意义的论文。", h: "「日就月将」 décrit des progrès quotidiens et mensuels, souvent utilisé pour l'accumulation et la progression continue dans les études ou la recherche académique, ce qui correspond le mieux au texte.", o: ["日就月將", "按部就班", "身体力行", "刻苦耐劳"], a: 0 },
+        { q: "【Structure de la Phrase】\n任何公共政策的推行，皆须建立在充分的理性沟通之上；________一意孤行而缺乏与公众对话的诚意，________宣传包装得再如何完美，终将难逃流产的命运。", h: "Cette question teste les propositions complexes de niveau avancé. « 倘若...纵使... » représente la combinaison parfaite de l'hypothèse et de la concession, correspondant parfaitement à la nuance de la seconde partie de la phrase.", o: ["除非...否则...", "倘若...纵使...", "抑或...方能...", "既然...何尝..."], a: 1 },
+        { q: "【Critique Littéraire et Artistique Avancée】\n“艺术的最高境界，往往不在于形体的刻画多么耽美逼真，反而在于其留白处所勾勒出的无穷意蕴。创作者若能将实景隐退至背景之中，使观者在虚实相生间产生无边遐想，方能臻至‘不着一字，尽得风流’的造诣。”\n\n根据这段文艺评论，下列哪一个叙述最符合作者對“艺术最高境界”的看法？", h: "Le texte met l'accent sur « l'implication infinie tracée par les espaces vides (留白) » et « la production mutuelle du vide et du plein (虚实相生) ». Ainsi, la plus haute valeur de l'art resides dans le fait de guider le spectateur à ressentir une意境 profonde au-delà de l'image grâce à son imagination.", o: ["技巧的熟练度与细节的逼真刻画是评估艺术价值的唯一标准", "创作者必须将所有空间填满，才能完整传达其核心思想", "优秀的作品应透过虚实结合的层次感，引导观者体悟弦外之音", "留白纯粹是为了节省创作时间，对作品整体的意境并无实质帮助"], a: 2 }
+    ];
+
+    let currentQuestionIdx = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    
+    // Timer variables adjusted to 30 minutes
+    let totalSecondsAllowed = 30 * 60; 
+    let secondsPassed = 0;
+    let timerInterval = null;
+
+    function startTest() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        
+        startTimer();
+        showQuestion();
+    }
+
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            secondsPassed++;
+            let timeLeft = totalSecondsAllowed - secondsPassed;
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                showResult(); 
+            } else {
+                updateTimerDisplay();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        let timeLeft = totalSecondsAllowed - secondsPassed;
+        let mins = Math.floor(timeLeft / 60);
+        let secs = timeLeft % 60;
+        document.getElementById('timer-box').innerText = `⏱️ ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function showQuestion() {
+        const qData = questions[currentQuestionIdx];
+        
+        document.getElementById('progress-text').innerText = `Question ${currentQuestionIdx + 1} sur ${questions.length}`;
+        const progressPercent = ((currentQuestionIdx) / questions.length) * 100;
+        document.getElementById('progress-inner').style.width = `${progressPercent}%`;
+
+        document.getElementById('question-text').innerText = qData.q;
+
+        const optionsList = document.getElementById('options-list');
+        optionsList.innerHTML = '';
+        
+        const savedAnswer = userAnswers[currentQuestionIdx];
+
+        qData.o.forEach((option, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            if (savedAnswer === idx) {
+                btn.classList.add('selected');
+            }
+            btn.innerText = option;
+            btn.onclick = () => selectOption(idx);
+            optionsList.appendChild(btn);
+        });
+
+        if (currentQuestionIdx >= 10) {
+            const dontKnowBtn = document.createElement('button');
+            dontKnowBtn.className = 'option-btn dont-know';
+            if (savedAnswer === 4) {
+                dontKnowBtn.classList.add('selected');
+            }
+            dontKnowBtn.innerText = "Je ne comprends pas du tout, je ne sais pas quoi choisir.";
+            dontKnowBtn.onclick = () => selectOption(4);
+            optionsList.appendChild(dontKnowBtn);
+        }
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        prevBtn.disabled = (currentQuestionIdx === 0);
+
+        if (currentQuestionIdx === questions.length - 1) {
+            nextBtn.innerText = "Soumettre";
+        } else {
+            nextBtn.innerText = "Suivant";
+        }
+    }
+
+    function selectOption(selectedIdx) {
+        userAnswers[currentQuestionIdx] = selectedIdx;
+        
+        const buttons = document.querySelectorAll('.options-list .option-btn');
+        buttons.forEach((btn, idx) => {
+            if (idx === selectedIdx) {
+                btn.classList.add('selected');
+            } else {
+                btn.classList.remove('selected');
+            }
+        });
+        
+        const dontKnowBtn = document.querySelector('.option-btn.dont-know');
+        if (dontKnowBtn) {
+            if (selectedIdx === 4) {
+                dontKnowBtn.classList.add('selected');
+            } else {
+                dontKnowBtn.classList.remove('selected');
+            }
+        }
+    }
+
+    function navigateQuestion(direction) {
+        if (direction === 1) {
+            if (userAnswers[currentQuestionIdx] === null) {
+                alert("Veuillez sélectionner une option avant de continuer.");
+                return;
+            }
+            if (currentQuestionIdx === questions.length - 1) {
+                clearInterval(timerInterval);
+                showResult();
+                return;
+            }
+        }
+        
+        currentQuestionIdx += direction;
+        showQuestion();
+    }
+
+    function showResult() {
+        clearInterval(timerInterval);
+
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        let elapsedMins = Math.floor(secondsPassed / 60);
+        let elapsedSecs = secondsPassed % 60;
+        let timeString = `Temps utilisé : ${elapsedMins} minute${elapsedMins > 1 ? 's' : ''} ${elapsedSecs} seconde${elapsedSecs > 1 ? 's' : ''}`;
+        document.getElementById('time-elapsed').innerText = timeString;
+
+        let finalScore = 0;
+        let wrongAnswersList = [];
+
+        questions.forEach((qData, idx) => {
+            let chosenIdx = userAnswers[idx];
+            if (chosenIdx === qData.a) {
+                finalScore++;
+            } else {
+                let chosenText = "Non répondu";
+                if (chosenIdx === 4) chosenText = "Je ne comprends pas du tout";
+                else if (chosenIdx !== null) chosenText = qData.o[chosenIdx];
+
+                wrongAnswersList.push({
+                    q: qData.q,
+                    chosen: chosenText,
+                    correct: qData.o[qData.a],
+                    hint: qData.h
+                });
+            }
+        });
+
+        let level = "";
+        let desc = "";
+
+        if (finalScore <= 13) {
+            level = "Niveau Débutant (TBCL 1 / CEFR A1)";
+            desc = "<b>Analyse :</b> Vous possédez des notions de base sur les mots et les salutations d'introduction en mandarin, mais les structures de phrases fondamentales restent peu familières.<br><br><b>Recommandation :</b> Un cours Débutant vous aidera à consolider fermement ces bases essentielles et vous guidera pour commencer à construire vos toutes premières phrases de la vie quotidienne.";
+        } else if (finalScore <= 24) {
+            level = "Niveau Intermédiaire Inférieur (TBCL 2 / CEFR A2)";
+            desc = "<b>Analyse :</b> Les caractères fondamentaux sont bien compris et vous maîtrisez le vocabulaire de base de la vie quotidienne (achats, directions, famille). Les phrases simples sont correctement acquises.<br><br><b>Recommandation :</b> Un cours de niveau A2 vous aidera à explorer des structures grammaticales plus spécifiques (compléments, particules d'aspect) pour améliorer votre fluidité.";
+        } else if (finalScore <= 34) {
+            level = "Niveau Intermédiaire Supérieur (TBCL 3 / CEFR B1)";
+            desc = "<b>Analyse :</b> Bonne maîtrise des structures grammaticales complexes (la construction en BA, les structures passives, les conjonctions logiques) et capacité à lire de courts textes narratifs.<br><br><b>Recommandation :</b> Vous êtes prêt(e) pour un cours de niveau B1/B2 axé sur l'expression spontanée, l'argumentation structurée et l'enrichissement lexical avancé.";
+        } else if (finalScore <= 40) {
+            level = "Niveau Avancé (TBCL 4 / CEFR B2-C1)";
+            desc = "<b>Analyse :</b> Excellente maîtrise ! Vous pouvez comprendre avec précision des textes longs, complexes et abstraits tout en maîtrisant parfaitement les subtilités de la grammaire avancée.<br><br><b>Recommandation :</b> Un cours de perfectionnement, des ateliers de débat culturel ou des séminaires sur l'actualité correspondront parfaitement à votre profil linguistique.";
+        } else {
+            level = "Niveau Maîtrise (TBCL 5 / CEFR C2)";
+            desc = "<b>Analyse :</b> Maîtrise exceptionnelle ! Vous faites preuve d'une excellente compréhension du discours écrit très avancé, des registres classiques, des expressions idiomatiques nuancées et des commentaires littéraires sophistiqués. Votre compréhension correspond parfaitement à un niveau quasi-natif.<br><br><b>Recommandation :</b> Des recherches culturelles de haut niveau, l'interprétation de la littérature ancienne ou des séminaires de traduction professionnelle conviendront à votre profil exceptionnel.";
+        }
+
+        document.getElementById('level-title').innerText = level;
+        document.getElementById('level-desc').innerHTML = desc;
+
+        if (wrongAnswersList.length > 0) {
+            document.getElementById('review-section').style.display = 'block';
+            const listContainer = document.getElementById('review-list');
+            listContainer.innerHTML = '';
+            
+            wrongAnswersList.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'review-item';
+                div.innerHTML = `
+                    <div class="review-q">${item.q}</div>
+                    <div style="color: #c0392b; font-weight: bold;">❌ Votre choix : ${item.chosen}</div>
+                    <div style="color: #1b4d3e; font-weight: bold;"> Correct : ${item.correct}</div>
+                    <div class="review-expl">💡 <b>Explication :</b> ${item.hint}</div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
